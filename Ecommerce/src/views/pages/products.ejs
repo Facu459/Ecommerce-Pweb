@@ -1,0 +1,25 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+
+<main class="catalog-main" style="padding: 40px 20px; text-align: center;">
+    
+    <h1>Catálogo Completo</h1>
+    <p>Explora todos nuestros productos disponibles</p>
+    <br>
+    <div class="filtros" style="margin: 20px 0; display: flex; justify-content: center; gap: 15px;">
+        <a href="/products?sort=asc" class="btn-secondary" style="padding: 8px 15px; background: #eee; text-decoration: none; color: #333; border-radius: 5px;">Menor precio</a>
+        <a href="/products?sort=desc" class="btn-secondary" style="padding: 8px 15px; background: #eee; text-decoration: none; color: #333; border-radius: 5px;">Mayor precio</a>
+        <a href="/products" class="btn-secondary" style="padding: 8px 15px; background: #ddd; text-decoration: none; color: #333; border-radius: 5px; font-weight: bold;">Quitar filtros</a>
+    </div>
+    <br>
+    <section class="products-grid" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+        
+        <% products.forEach(item => { %>
+            <%- include('../partials/productCard', { product: item }) %>
+        <% }) %>
+
+    </section>
+
+</main>
+
