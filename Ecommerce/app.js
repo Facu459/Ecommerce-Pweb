@@ -5,6 +5,8 @@ const PORT = 3000;
 const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
 const db = require('./db/database');
+const http = require('http');
+const servicioWebSocket = require('./src/services/webSocketService');
 
 // importamos las rutas
 const mainRoute = require('./src/routes/mainRoute');
@@ -82,7 +84,13 @@ app.use((err, req, res, next) => {
     res.render('pages/500'); // <-- Cambié '500' por 'pages/500' asumiendo que está junto al 404
 });
 
-// levantar el server
-app.listen(PORT, () => {
+// Creamos el servidor HTTP a partir de Express
+const servidorHTTP = http.createServer(app);
+
+// Inicializamos WebSockets sobre el servidor HTTP
+servicioWebSocket.iniciar(servidorHTTP);
+
+// Levantamos el servidor
+servidorHTTP.listen(PORT, () => {
     console.log(`Servidor funcionando en http://localhost:${PORT}`);
 });

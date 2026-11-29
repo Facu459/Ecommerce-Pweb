@@ -1076,3 +1076,45 @@ button[type="submit"]:active {
     }
 }
 
+/* =========================================
+   ESTADO DE CONEXIÓN WEBSOCKET
+   ========================================= */
+
+.estado-conexion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.estado-conexion-indicador {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Estado desconectado */
+.estado-conexion.desconectado {
+    background-color: #fdeaea;
+    color: #c0392b;
+}
+
+.estado-conexion.desconectado .estado-conexion-indicador {
+    background-color: #e74c3c;
+}
+
+/* Estado conectado */
+.estado-conexion.conectado {
+    background-color: #e8f8f0;
+    color: #218c53;
+}
+
+.estado-conexion.conectado .estado-conexion-indicador {
+    background-color: #2ecc71;
+}
