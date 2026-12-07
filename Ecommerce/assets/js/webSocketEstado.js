@@ -44,6 +44,20 @@ const conectarWebSocket = () => {
         console.log('Conexión WebSocket establecida correctamente');
     };
 
+    conexionWebSocket.onmessage = (evento) => {
+    const mensaje = JSON.parse(evento.data);
+
+    console.log('Mensaje WebSocket recibido:', mensaje);
+
+    if (mensaje.tipo === 'actualizacion-carrito') {
+        const contadorCarrito = document.getElementById('contador-carrito');
+
+        if (contadorCarrito) {
+            contadorCarrito.textContent = mensaje.cartTotal;
+        }
+    }
+};
+
     // Cuando la conexión se cierra
     conexionWebSocket.onclose = () => {
         actualizarEstadoConexion(false);

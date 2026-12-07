@@ -3,61 +3,101 @@ const WebSocket = require('ws');
 
 const servicioWebSocket = {
     servidorWebSocket: null,
-    conexionesActivas: new Set(),
+    conexionesActivas: new Map(),
 
     // Inicializa el servidor WebSocket asociado al servidor HTTP
-    iniciar: (servidorHTTP) => {
+    iniciar: (servidorHTTP, middlewareSesion) => {
         servicioWebSocket.servidorWebSocket = new WebSocket.Server({
-            server: servidorHTTP
+            noServer: true
+        });
+
+        // Intercepta las solicitudes de conexión WebSocket
+        servidorHTTP.on('upgrade', (solicitud, socket, cabecera) => {
+
+            // Recupera la sesión de Express asociada a la solicitud
+            middlewareSesion(solicitud, {}, () => {
+
+                if (!solicitud.sessionID) {
+                    socket.destroy();
+                    return;
+                }
+
+                // Completa la conexión WebSocket
+                servicioWebSocket.servidorWebSocket.handleUpgrade(
+                    solicitud,
+                    socket,
+                    cabecera,
+                    (conexion) => {
+                        servicioWebSocket.servidorWebSocket.emit(
+                            'connection',
+                            conexion,
+                            solicitud
+                        );
+                    }
+                );
+            });
         });
 
         // Se ejecuta cuando un navegador establece una conexión
-        servicioWebSocket.servidorWebSocket.on('connection', (conexion) => {
-            servicioWebSocket.conexionesActivas.add(conexion);
+        servicioWebSocket.servidorWebSocket.on(
+            'connection',
+            (conexion, solicitud) => {
 
-            console.log(
-                `Nueva conexión WebSocket. Conexiones activas: ${servicioWebSocket.conexionesActivas.size}`
-            );
+                const idSesion = solicitud.sessionID;
 
-            // Se ejecuta cuando el navegador se desconecta
-            conexion.on('close', () => {
-                servicioWebSocket.conexionesActivas.delete(conexion);
+                // Asociamos la conexión con su sesión
+                servicioWebSocket.conexionesActivas.set(
+                    conexion,
+                    idSesion
+                );
 
                 console.log(
-                    `Conexión WebSocket cerrada. Conexiones activas: ${servicioWebSocket.conexionesActivas.size}`
+                    `Nueva conexión WebSocket. Conexiones activas: ${servicioWebSocket.conexionesActivas.size}`
                 );
-            });
 
-            // Manejo de errores de una conexión individual
-            conexion.on('error', (error) => {
-                console.error('Error en conexión WebSocket:', error.message);
-            });
-        });
+                // Se ejecuta cuando el navegador se desconecta
+                conexion.on('close', () => {
+                    servicioWebSocket.conexionesActivas.delete(conexion);
+
+                    console.log(
+                        `Conexión WebSocket cerrada. Conexiones activas: ${servicioWebSocket.conexionesActivas.size}`
+                    );
+                });
+
+                // Manejo de errores de una conexión individual
+                conexion.on('error', (error) => {
+                    console.error(
+                        'Error en conexión WebSocket:',
+                        error.message
+                    );
+                });
+            }
+        );
 
         console.log('Servidor WebSocket inicializado correctamente.');
+    },
+
+    // Envía una actualización del carrito a todas las conexiones de una sesión
+    notificarCarrito: (idSesion, totalProductos) => {
+
+        servicioWebSocket.conexionesActivas.forEach(
+            (sesionConexion, conexion) => {
+
+                if (
+                    sesionConexion === idSesion &&
+                    conexion.readyState === WebSocket.OPEN
+                ) {
+                    conexion.send(JSON.stringify({
+                        tipo: 'actualizacion-carrito',
+                        cartTotal: totalProductos
+                    }));
+                }
+            }
+        );
     }
 };
 
 module.exports = servicioWebSocket;
 
-/*
-¿Qué hace cada parte?
-new WebSocket.Server({ server: servidorHTTP })
 
-Asocia el servidor WebSocket al servidor HTTP existente. No creamos otro puerto: ambos protocolos convivirán en el mismo servidor.
 
-new Set()
-
-Es una colección que permite almacenar conexiones activas. Usamos un Set porque cada conexión es un objeto único y podemos agregarla o quitarla fácilmente.
-
-Evento connection
-
-Se dispara cuando un navegador logra conectarse al servidor.
-
-Evento close
-
-Se dispara cuando la conexión termina. Eliminamos la conexión del conjunto para no mantener referencias a clientes desconectados.
-
-Evento error
-
-Nos permite registrar problemas de una conexión individual sin dejar que pasen inadvertidos.*/

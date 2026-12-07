@@ -30,34 +30,37 @@ app.use(express.static(path.join(__dirname, 'assets')));
 
 app.use(express.urlencoded({ extended: false }));
 
-app.use(session({
-    secret: 'secreto_ecommerce', // Clave para encriptar la sesión
+const middlewareSesion = session({
+    secret: 'secreto_ecommerce',
     resave: false,
     saveUninitialized: true
-}));
-
-// --- MIDDLEWARE GLOBAL DEL CARRITO ---
-app.use((req, res, next) => {
-    // 1. Si el usuario aún no tiene un carrito en su sesión, se lo creamos vacío
-    if (!req.session.cart) {
-        req.session.cart = [];
-    }
-
-    // 2. Calculamos el total de ítems (asumiendo que cada producto guardado tiene una propiedad 'quantity' o 'cantidad')
-    let totalItems = 0;
-    
-    // Si tu carrito guarda objetos así: { id: 1, quantity: 2 }
-    req.session.cart.forEach(item => {
-        totalItems += item.quantity || 1; 
-    });
-
-    // 3. res.locals hace que la variable 'cartTotal' exista en TODOS tus archivos .ejs
-    res.locals.cartTotal = totalItems;
-
-    // 4. next() le dice a Express que continúe hacia las rutas
-    next();
 });
 
+app.use(middlewareSesion);
+
+    // --- MIDDLEWARE GLOBAL DEL CARRITO ---
+    app.use((req, res, next) => {
+        // 1. Si el usuario aún no tiene un carrito en su sesión, se lo creamos vacío
+        if (!req.session.cart) {
+            req.session.cart = [];
+        }
+
+        // 2. Calculamos el total de ítems (asumiendo que cada producto guardado tiene una propiedad 'quantity' o 'cantidad')
+        let totalItems = 0;
+        
+        // Si tu carrito guarda objetos así: { id: 1, quantity: 2 }
+        req.session.cart.forEach(item => {
+            totalItems += item.quantity || 1; 
+        });
+
+        // 3. res.locals hace que la variable 'cartTotal' exista en TODOS tus archivos .ejs
+        res.locals.cartTotal = totalItems;
+
+        // 4. next() le dice a Express que continúe hacia las rutas
+        next();
+    });
+
+   
 //  MVC
 app.use('/', mainRoute);
 app.use('/', userRoute);
@@ -88,9 +91,9 @@ app.use((err, req, res, next) => {
 const servidorHTTP = http.createServer(app);
 
 // Inicializamos WebSockets sobre el servidor HTTP
-servicioWebSocket.iniciar(servidorHTTP);
+servicioWebSocket.iniciar(servidorHTTP, middlewareSesion);
 
 // Levantamos el servidor
 servidorHTTP.listen(PORT, () => {
     console.log(`Servidor funcionando en http://localhost:${PORT}`);
-});
+}); 
