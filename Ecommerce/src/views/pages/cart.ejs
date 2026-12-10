@@ -1,29 +1,57 @@
+
 <body>
-
-
     <main class="cart-container">
-    <h1>Tu Carrito de Compras</h1>
-    
-    <!-- Escenario 6: Carrito Vacío -->
-    <% if (cart.length === 0) { %>
-        <section style="text-align: center; padding: 50px;">
+        <h1>Tu Carrito de Compras</h1>
+
+        <!-- Notificación temporal cuando el carrito queda vacío -->
+<div
+    id="notificacion-carrito-vacio"
+    class="notificacion-carrito"
+    role="status"
+    aria-live="polite"
+    hidden
+>
+    Tu carrito está vacío 🛒
+</div>
+
+        <!-- Estado de carrito vacío -->
+        <section
+            id="carrito-vacio"
+            style="text-align: center; padding: 50px;"
+            <%= cart.length === 0 ? '' : 'hidden' %>
+        >
             <h2>Tu carrito está vacío 🛒</h2>
             <p>¡Parece que aún no has agregado nada!</p>
             <br>
             <a href="/products" class="btn-primary">Ir a la tienda</a>
         </section>
-    <% } else { %>
-        <div class="cart-layout">
-            <section class="cart-items">
-                <!-- Iteramos sobre los productos del carrito -->
+
+        <!-- Contenido del carrito -->
+        <div
+            id="contenido-carrito"
+            class="cart-layout"
+            <%= cart.length === 0 ? 'hidden' : '' %>
+        >
+            <section class="cart-items" id="lista-productos-carrito">
+
                 <% cart.forEach(item => { %>
-                    <article class="cart-item">
-                        <img src="<%= item.image %>" alt="<%= item.name %>">
+                    <article
+                        class="cart-item"
+                        data-product-id="<%= item.id %>"
+                    >
+                        <img
+                            class="imagen-producto"
+                            src="<%= item.image %>"
+                            alt="<%= item.name %>"
+                        >
+
                         <div class="item-details">
-                            <h2><%= item.name %></h2>
-                            <p class="item-precio"><%= item.precio %> pts c/u</p>
+                            <h2 class="nombre-producto"><%= item.name %></h2>
+                            <p class="item-precio">
+                                <span class="precio-producto"><%= item.precio %></span> pts c/u
+                            </p>
                         </div>
-                        
+
                         <div class="item-quantity">
                             <!-- Botón Restar -->
                             <form action="/cart/update" method="POST" style="display:inline;">
@@ -31,9 +59,9 @@
                                 <input type="hidden" name="action" value="decrease">
                                 <button type="submit" class="btn-qty">-</button>
                             </form>
-                            
+
                             <span class="qty-count"><%= item.quantity %></span>
-                            
+
                             <!-- Botón Sumar -->
                             <form action="/cart/update" method="POST" style="display:inline;">
                                 <input type="hidden" name="productId" value="<%= item.id %>">
@@ -41,31 +69,78 @@
                                 <button type="submit" class="btn-qty">+</button>
                             </form>
                         </div>
-                        
+
                         <div class="item-total">
-                            <p>Subtotal: <br><strong><%= item.subtotal %> pts</strong></p>
+                            <p>
+                                Subtotal: <br>
+                                <strong>
+                                    <span class="subtotal-producto"><%= item.subtotal %></span> pts
+                                </strong>
+                            </p>
                         </div>
                     </article>
                 <% }) %>
+
             </section>
 
             <aside class="cart-summary">
                 <div class="summary-totals">
                     <p>Total a pagar:</p>
-                    <strong><%= total %> pts</strong>
+                    <strong>
+                        <span id="total-carrito"><%= total %></span> pts
+                    </strong>
                 </div>
+
                 <div class="cart-actions">
                     <a href="/checkout" class="btn-primary">Ir a Pagar</a>
-                    
+
                     <!-- Botón Vaciar -->
                     <form action="/cart/clear" method="POST" style="margin-top: 10px;">
-                        <button type="submit" class="btn-outline" style="width: 100%;">Vaciar carrito</button>
+                        <button type="submit" class="btn-outline" style="width: 100%;">
+                            Vaciar carrito
+                        </button>
                     </form>
                 </div>
             </aside>
         </div>
-    <% } %>
-</main>
 
+        <!-- Plantilla para crear productos dinámicamente -->
+        <template id="plantilla-item-carrito">
+            <article class="cart-item">
+                <img class="imagen-producto" src="" alt="">
 
+                <div class="item-details">
+                    <h2 class="nombre-producto"></h2>
+                    <p class="item-precio">
+                        <span class="precio-producto"></span> pts c/u
+                    </p>
+                </div>
+
+                <div class="item-quantity">
+                    <form action="/cart/update" method="POST" style="display:inline;">
+                        <input type="hidden" name="productId" value="">
+                        <input type="hidden" name="action" value="decrease">
+                        <button type="submit" class="btn-qty">-</button>
+                    </form>
+
+                    <span class="qty-count"></span>
+
+                    <form action="/cart/update" method="POST" style="display:inline;">
+                        <input type="hidden" name="productId" value="">
+                        <input type="hidden" name="action" value="increase">
+                        <button type="submit" class="btn-qty">+</button>
+                    </form>
+                </div>
+
+                <div class="item-total">
+                    <p>
+                        Subtotal: <br>
+                        <strong>
+                            <span class="subtotal-producto"></span> pts
+                        </strong>
+                    </p>
+                </div>
+            </article>
+        </template>
+    </main>
 </body>

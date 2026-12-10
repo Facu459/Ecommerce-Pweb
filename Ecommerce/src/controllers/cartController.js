@@ -4,19 +4,46 @@ const { normalizeId } = require('../utils/normalizador');
 const servicioWebSocket = require('../services/webSocketService');
 
 // Notifica a todas las conexiones de una sesión sobre el total del carrito
+
+// Notifica a todas las conexiones de una sesión sobre el estado del carrito
 const notificarActualizacionCarrito = (req) => {
     const carrito = servicioCarrito.getCart(req.session);
 
-    let totalProductos = 0;
-
-    for (const item of carrito) {
-        totalProductos += item.quantity;
-    }
-
     servicioWebSocket.notificarCarrito(
         req.sessionID,
-        totalProductos
+        carrito
     );
+};
+
+// Determina si la solicitud fue enviada mediante fetch
+const esSolicitudFetch = (req) => {
+    return req.headers.accept?.includes('application/json') ||
+        req.headers['x-requested-with'] === 'XMLHttpRequest';
+};
+
+// Responde con los datos actualizados del carrito o redirige
+const responderActualizacionCarrito = (req, res) => {
+    if (esSolicitudFetch(req)) {
+        const carrito = servicioCarrito.getCart(req.session);
+
+        const total = carrito.reduce(
+            (acumulado, item) => acumulado + item.subtotal,
+            0
+        );
+
+        const cartTotal = carrito.reduce(
+            (acumulado, item) => acumulado + item.quantity,
+            0
+        );
+
+        return res.json({
+            cart: carrito,
+            total,
+            cartTotal
+        });
+    }
+
+    return res.redirect('/cart');
 };
 
 const controladorCarrito = {
@@ -48,14 +75,19 @@ const controladorCarrito = {
         const cantidadSolicitada = req.body && req.body.quantity ? req.body.quantity : 1;
         const agregado = servicioCarrito.add(req.session, idProducto, cantidadSolicitada);
 
-        // Si el producto existe en SQLite pero tiene stock 0, volvemos al detalle sin lanzar 404
         if (!agregado) {
-            return res.redirect(`/products/${idProducto}`);
-        }
+    if (esSolicitudFetch(req)) {
+        return res.status(400).json({
+            error: 'No se pudo agregar el producto. Puede que no tenga stock disponible.'
+        });
+    }
+
+    return res.redirect(`/products/${idProducto}`);
+}
 
         notificarActualizacionCarrito(req);
 
-        res.redirect('/cart');
+        return responderActualizacionCarrito(req, res);
     },
 
    
@@ -114,10 +146,10 @@ update: (req, res) => {
     }
 
     if (carritoModificado) {
-        notificarActualizacionCarrito(req);
-    }
+    notificarActualizacionCarrito(req);
+}
 
-    res.redirect('/cart');
+    return responderActualizacionCarrito(req, res);
 },
 
     clear: (req, res) => {
@@ -125,7 +157,7 @@ update: (req, res) => {
 
     notificarActualizacionCarrito(req);
 
-    res.redirect('/cart');
+    return responderActualizacionCarrito(req, res);
 }
 };
 

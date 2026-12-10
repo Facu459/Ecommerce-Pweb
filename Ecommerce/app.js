@@ -69,6 +69,7 @@ app.use('/', cartRoute);
 app.use('/', checkoutRoute);
 app.use('/', categoryRoute);
 
+
 // 1ro: MANEJO DE ERROR 404 (Rutas no encontradas)
 app.use((req, res, next) => {
     res.status(404).render('pages/404');
@@ -92,6 +93,7 @@ const servidorHTTP = http.createServer(app);
 
 // Inicializamos WebSockets sobre el servidor HTTP
 servicioWebSocket.iniciar(servidorHTTP, middlewareSesion);
+
 
 // Levantamos el servidor
 servidorHTTP.listen(PORT, () => {

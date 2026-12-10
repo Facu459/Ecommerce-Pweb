@@ -545,6 +545,38 @@ button[type="submit"]:active {
     .item-total { text-align: center; }
 }
 
+/* Notificación temporal de carrito vacío */
+.notificacion-carrito {
+    max-width: 450px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    border: 1px solid rgba(108, 92, 231, 0.3);
+    border-radius: 16px;
+    background: rgba(108, 92, 231, 0.1);
+    color: #6c5ce7;
+    font-weight: 600;
+    text-align: center;
+    animation: aparecerNotificacion 0.3s ease-out;
+}
+
+/* Respeta el atributo hidden del HTML */
+.notificacion-carrito[hidden] {
+    display: none;
+}
+
+/* Animación de aparición */
+@keyframes aparecerNotificacion {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* =========================================
    6. HOME (Página de Inicio)
    ========================================= */
@@ -1117,4 +1149,9 @@ button[type="submit"]:active {
 
 .estado-conexion.conectado .estado-conexion-indicador {
     background-color: #2ecc71;
+}
+
+/* Oculta los elementos que tienen el atributo hidden */
+[hidden] {
+    display: none !important;
 }

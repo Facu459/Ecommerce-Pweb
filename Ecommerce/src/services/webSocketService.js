@@ -5,6 +5,38 @@ const servicioWebSocket = {
     servidorWebSocket: null,
     conexionesActivas: new Map(),
 
+
+    // Construye el mensaje siguiendo el protocolo WebSocket
+    serializarMensaje: (tipo, contenido) => {
+        return JSON.stringify({
+            type: tipo,
+            payload: contenido
+        });
+    },
+
+    // Envía un evento a una conexión específica
+    emitirAConexion: (conexion, tipo, contenido) => {
+        if (conexion.readyState !== WebSocket.OPEN) return;
+
+        conexion.send(
+            servicioWebSocket.serializarMensaje(tipo, contenido)
+        );
+    },
+
+    // Envía un evento a todas las conexiones activas
+    emitirBroadcast: (tipo, contenido) => {
+        servicioWebSocket.conexionesActivas.forEach(
+            (idSesion, conexion) => {
+                servicioWebSocket.emitirAConexion(
+                    conexion,
+                    tipo,
+                    contenido
+                );
+            }
+        );
+    },
+
+
     // Inicializa el servidor WebSocket asociado al servidor HTTP
     iniciar: (servidorHTTP, middlewareSesion) => {
         servicioWebSocket.servidorWebSocket = new WebSocket.Server({
@@ -77,27 +109,45 @@ const servicioWebSocket = {
         console.log('Servidor WebSocket inicializado correctamente.');
     },
 
-    // Envía una actualización del carrito a todas las conexiones de una sesión
-    notificarCarrito: (idSesion, totalProductos) => {
+    
+// Envía una actualización del carrito a todas las conexiones de una sesión
 
+    // Envía una actualización del carrito a todas las conexiones de una sesión
+    notificarCarrito: (idSesion, carrito) => {
+
+        // Calculamos la cantidad total de unidades del carrito
+        const totalProductos = carrito.reduce(
+            (total, item) => total + item.quantity,
+            0
+        );
+
+        // Calculamos el importe total del carrito
+        const totalCarrito = carrito.reduce(
+            (total, item) => total + item.subtotal,
+            0
+        );
+
+        // Construimos el contenido de la notificación
+        const contenido = {
+            items: totalProductos,
+            total: totalCarrito,
+            cart: carrito
+        };
+
+        // Enviamos la actualización a todas las conexiones de esa sesión
         servicioWebSocket.conexionesActivas.forEach(
             (sesionConexion, conexion) => {
-
-                if (
-                    sesionConexion === idSesion &&
-                    conexion.readyState === WebSocket.OPEN
-                ) {
-                    conexion.send(JSON.stringify({
-                        tipo: 'actualizacion-carrito',
-                        cartTotal: totalProductos
-                    }));
+                if (sesionConexion === idSesion) {
+                    servicioWebSocket.emitirAConexion(
+                        conexion,
+                        'cartUpdated',
+                        contenido
+                    );
                 }
             }
         );
     }
+
 };
 
 module.exports = servicioWebSocket;
-
-
-
