@@ -1,12 +1,18 @@
 const db = require('../../db/database');
 
 const productsService = {
-    // 1. Obtener todos los productos desde SQLite
+
+// 1. Obtener el total de productos
+    count: () => {
+        return db.prepare('SELECT COUNT(*) AS total FROM products').get().total;
+    },
+
+    // 2. Obtener todos los productos desde SQLite
     getAll: () => {
         return db.prepare('SELECT * FROM products').all();
     },
 
-    // 2. Obtener un producto por ID
+    // 3. Obtener un producto por ID
     /**
      * @param {number} id
      */
@@ -15,7 +21,7 @@ const productsService = {
         return db.prepare('SELECT * FROM products WHERE id = ?').get(id);
     },
 
-    // 3. Filtrar por categoría (insensible a mayúsculas/minúsculas)
+    // 4. Filtrar por categoría (insensible a mayúsculas/minúsculas)
     /**
      * @param {string} category
      */
@@ -25,7 +31,7 @@ const productsService = {
             .all(category);
     },
 
-    // 4. Buscar por nombre (coincidencia parcial)
+    // 5. Buscar por nombre (coincidencia parcial)
     /**
      * @param {string} query
      */
@@ -35,7 +41,7 @@ const productsService = {
             .all(`%${query}%`);
     },
 
-    // 5. Ordenar por precio (compatible con sortByPrice('asc') y sortByPrice(products, 'asc'))
+    // 6. Ordenar por precio (compatible con sortByPrice('asc') y sortByPrice(products, 'asc'))
     /**
      * @param {string | Array<any>} arg1
      * @param {string} [arg2]
@@ -52,7 +58,7 @@ const productsService = {
         return db.prepare('SELECT * FROM products').all();
     },
 
-    // 6. Obtener productos relacionados (misma categoría, distinto ID, aleatorios, máx. 4)
+    // 7. Obtener productos relacionados (misma categoría, distinto ID, aleatorios, máx. 4)
     /**
      * @param {{ id: number, categoria: string }} product
      */
@@ -67,7 +73,8 @@ const productsService = {
             .all(product.categoria, product.id);
     },
 
-    // 7. Obtener productos sugeridos (destacados en orden aleatorio, máx. 4)
+   
+    // 8. Obtener productos sugeridos (destacados en orden aleatorio, máx. 4)
     /**
      * @param {number} [limit]
      */
@@ -80,6 +87,47 @@ const productsService = {
                 LIMIT ?
             `)
             .all(limit);
+    },
+
+    // 9. Crear un producto
+    create: (data) => {
+        const resultado = db.prepare(`
+            INSERT INTO products (name, precio, image, destacado, categoria, stock)
+            VALUES (?, ?, ?, ?, ?, ?)
+        `).run(
+            data.name,
+            data.precio,
+            data.image || null,
+            data.destacado ?? 0,
+            data.categoria || null,
+            data.stock ?? 10
+        );
+
+        return productsService.getById(resultado.lastInsertRowid);
+    },
+
+    // 10. Actualizar un producto
+    update: (id, data) => {
+        db.prepare(`
+            UPDATE products
+            SET name = ?, precio = ?, image = ?, destacado = ?, categoria = ?, stock = ?
+            WHERE id = ?
+        `).run(
+            data.name,
+            data.precio,
+            data.image || null,
+            data.destacado ?? 0,
+            data.categoria || null,
+            data.stock ?? 10,
+            id
+        );
+
+        return productsService.getById(id);
+    },
+
+    // 11. Eliminar un producto
+    remove: (id) => {
+        return db.prepare('DELETE FROM products WHERE id = ?').run(id);
     }
 };
 

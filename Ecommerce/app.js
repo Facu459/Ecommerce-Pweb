@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const path = require('path');
 const app = express();
 const PORT = 3000;
@@ -15,6 +16,7 @@ const productRoute = require('./src/routes/productRoute');
 const cartRoute = require('./src/routes/cartRoute');
 const checkoutRoute = require('./src/routes/checkoutRoute');
 const categoryRoute = require('./src/routes/categoryRoute');
+const apiRoutes = require('./src/routes/api/apiRoutes');
 
 // configuracion del motor de vistas
 app.set('view engine', 'ejs');
@@ -28,6 +30,13 @@ app.set('layout', 'layouts/main');
 // Permite que express lea CSS y las imágenes
 app.use(express.static(path.join(__dirname, 'assets')));
 
+// Permite solicitudes desde otros dominios o puertos
+app.use(cors());
+
+// Permite interpretar cuerpos de peticiones en formato JSON
+app.use(express.json());
+
+// Permite interpretar datos enviados desde formularios
 app.use(express.urlencoded({ extended: false }));
 
 const middlewareSesion = session({
@@ -68,24 +77,33 @@ app.use('/', productRoute);
 app.use('/', cartRoute);
 app.use('/', checkoutRoute);
 app.use('/', categoryRoute);
+app.use('/api', apiRoutes);
 
 
 // 1ro: MANEJO DE ERROR 404 (Rutas no encontradas)
 app.use((req, res, next) => {
+    if (req.originalUrl.startsWith('/api')) {
+        return res.status(404).json({
+            error: 'Ruta de API no encontrada'
+        });
+    }
+
     res.status(404).render('pages/404');
 });
 
 // 2do y ÚLTIMO: MANEJO DE ERROR 500 (Errores internos)
-// ¡Siempre debe ir al final de todo!
 app.use((err, req, res, next) => {
-    // Registra el error en la consola para los desarrolladores
-    console.error(err.stack); 
+    console.error(err.stack);
 
-    // Establecer el estado HTTP a 500
-    res.status(500);
+    if (req.originalUrl.startsWith('/api')) {
+        return res.status(err.status || 500).json({
+            error: err.status && err.status < 500
+                ? err.message
+                : 'Error interno del servidor'
+        });
+    }
 
-    // Renderizar la vista (asegúrate de que la ruta coincida con la ubicación real)
-    res.render('pages/500'); // <-- Cambié '500' por 'pages/500' asumiendo que está junto al 404
+    res.status(500).render('pages/500');
 });
 
 // Creamos el servidor HTTP a partir de Express
