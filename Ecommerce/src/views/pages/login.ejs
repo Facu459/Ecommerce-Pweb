@@ -12,31 +12,44 @@
 </head>
 
 <body>
-    <%- include('../partials/header', { hideMenu: true }) %>
   
 
     <main class="main-centrado">
         <section class="login-contenedor">
             <h1>¡Hola!</h1>
 
-            <!-- Redirige a home al enviar el formulario -->
-            <form action="/" method="GET">
+           <form action="/login" method="POST">
 
-                <!-- Nombre de usuario -->
+                <!-- Email -->
                 <div class="campo-formulario">
-                    <!-- Se invierte el orden (input primero) y se usa placeholder=" " para las floating labels -->
-                    <input type="text" name="username" id="username" placeholder=" " required>
-                    <label for="username">Nombre de usuario</label>
+                    <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        placeholder=" "
+                        required
+                    >
+                    <label for="email">Correo electrónico</label>
                 </div>
-             
+
                 <!-- Contraseña -->
                 <div class="campo-formulario">
-                    <input type="password" name="password" id="password" placeholder=" " required>
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder=" "
+                        required
+                    >
                     <label for="password">Contraseña</label>
-                </div>
+                        </div>
 
-                <!-- Botón de envío -->
-                <button type="submit">Iniciar Sesión</button>
+                        <% if (error) { %>
+                            <p class="mensaje-error"><%= error %></p>
+                        <% } %>
+
+                        <button type="submit">Iniciar Sesión</button>
+
             </form>
 
             <!-- Enlaces hacia otras páginas (Registro e Inicio) -->

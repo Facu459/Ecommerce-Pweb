@@ -15,12 +15,13 @@ CREATE TABLE IF NOT EXISTS products (
     stock INTEGER DEFAULT 10
 );
 
--- Tabla de usuarios (vacía por ahora, lista para Sprint 4)
+-- Tabla de usuarios
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'consumer',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

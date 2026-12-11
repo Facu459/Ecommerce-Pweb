@@ -1155,3 +1155,33 @@ button[type="submit"]:active {
 [hidden] {
     display: none !important;
 }
+
+/* Ajustes de navegación para mantener los enlaces en una fila */
+.main-nav {
+    gap: 12px;
+}
+
+.nav-list {
+    flex-wrap: nowrap;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.nav-list > li {
+    flex-shrink: 0;
+}
+
+.user-menu-container {
+    padding-left: 5px;
+}
+
+/* Reducir un poco el espacio del buscador */
+.main-nav > form {
+    flex: 0 1 230px;
+    min-width: 0;
+}
+
+.main-nav > form input[type="text"] {
+    width: 140px;
+    min-width: 0;
+}

@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -40,12 +41,17 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 const middlewareSesion = session({
-    secret: 'secreto_ecommerce',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true
 });
 
 app.use(middlewareSesion);
+// Compartir el usuario autenticado con las vistas EJS
+app.use((req, res, next) => {
+    res.locals.usuario = req.session.user || null;
+    next();
+});
 
     // --- MIDDLEWARE GLOBAL DEL CARRITO ---
     app.use((req, res, next) => {
