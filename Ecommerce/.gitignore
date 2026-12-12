@@ -1,0 +1,5 @@
+
+# Bases SQLite locales - no subir al repositorio
+/db/*.sqlite
+/db/*.sqlite-wal
+/db/*.sqlite-shm

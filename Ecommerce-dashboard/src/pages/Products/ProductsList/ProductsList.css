@@ -1,0 +1,152 @@
+.products-page {
+    width: 100%;
+}
+
+/* Encabezado de productos */
+
+.products-page-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 10px 0 25px;
+    background: #f4f5fa;
+}
+
+.products-page-header h1 {
+    margin: 0;
+    color: #30313d;
+    font-size: 26px;
+}
+
+.products-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.products-header-actions input {
+    width: 240px;
+    padding: 11px 14px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+}
+
+.products-header-actions input:focus {
+    border-color: #7867e8;
+}
+
+.btn-agregar-producto,
+.btn-ver-producto {
+    padding: 11px 16px;
+    border-radius: 7px;
+    background: #7867e8;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-agregar-producto:hover,
+.btn-ver-producto:hover {
+    background: #6251d0;
+}
+
+/* Listado */
+
+.products-total {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.products-table-container {
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.products-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.products-table th,
+.products-table td {
+    padding: 17px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.products-table th {
+    background: #fafafa;
+    color: #666;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.products-table td {
+    color: #444;
+    font-size: 14px;
+}
+
+.products-table tbody tr:hover {
+    background: #f9f8ff;
+}
+
+.product-name {
+    font-weight: 600;
+    color: #30313d !important;
+}
+
+/* Estados */
+
+.products-loading,
+.products-empty {
+    padding: 25px;
+    color: #777;
+}
+
+.products-error {
+    padding: 15px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Pantallas pequeñas */
+
+@media (max-width: 650px) {
+
+    .products-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .products-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .products-header-actions input {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .products-page-header h1 {
+        font-size: 23px;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 13px 12px;
+    }
+}

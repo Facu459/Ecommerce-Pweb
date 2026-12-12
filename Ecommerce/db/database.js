@@ -2,9 +2,12 @@ const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
-// Ruta donde se guardará el archivo de la base de datos SQLite
-const dbPath = path.join(__dirname, 'ecommerce.sqlite');
+// Ruta configurable para la base de datos SQLite
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'ecommerce.sqlite');
 const schemaPath = path.join(__dirname, 'schema.sql');
+
+// Creamos la carpeta de la base de datos si todavía no existe
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 // Inicializamos la conexión con SQLite
 const db = new Database(dbPath);

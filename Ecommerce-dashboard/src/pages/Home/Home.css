@@ -1,0 +1,78 @@
+.home-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.home-bienvenida h1 {
+    margin: 0 0 8px;
+    color: #30313d;
+    font-size: 28px;
+}
+
+.home-bienvenida p {
+    margin: 0;
+    color: #777;
+}
+
+.home-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.home-card {
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.home-card h2 {
+    margin: 0;
+    color: #555;
+    font-size: 19px;
+}
+
+.home-cantidad {
+    margin: 18px 0;
+    color: #7867e8;
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.home-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.home-acciones a {
+    padding: 10px 15px;
+    border-radius: 7px;
+    background: #7867e8;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.home-acciones a:hover {
+    background: #6251d0;
+}
+
+.home-estado {
+    color: #777;
+}
+
+.home-error {
+    padding: 15px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 650px) {
+    .home-estadisticas {
+        grid-template-columns: 1fr;
+    }
+}

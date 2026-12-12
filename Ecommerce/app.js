@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
 const db = require('./db/database');
@@ -120,6 +120,6 @@ servicioWebSocket.iniciar(servidorHTTP, middlewareSesion);
 
 
 // Levantamos el servidor
-servidorHTTP.listen(PORT, () => {
-    console.log(`Servidor funcionando en http://localhost:${PORT}`);
-}); 
+servidorHTTP.listen(PORT, '0.0.0.0', () => {
+    console.log(`Servidor funcionando en el puerto ${PORT}`);
+});
